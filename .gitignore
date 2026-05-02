@@ -1,0 +1,10 @@
+node_modules/
+logs/
+_tmp/
+tmp_pdf_extract/
+
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

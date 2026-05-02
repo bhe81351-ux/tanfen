@@ -1,0 +1,1875 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Amazon Lens Demo API",
+    "version": "0.1.0-demo",
+    "description": "由静态 Demo 生成的接口契约草案，用于后端、OpenAPI 和第三方接入讨论。"
+  },
+  "servers": [
+    {
+      "url": "https://api.amazon-lens.example.com",
+      "description": "生产 API 占位地址"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "本地开发占位地址"
+    }
+  ],
+  "paths": {
+    "/api/projects": {
+      "get": {
+        "tags": [
+          "项目列表"
+        ],
+        "summary": "项目列表",
+        "description": "用于项目切换、项目管理列表和侧边栏项目数量展示。\n\n认证：Bearer Demo API Key\n权限：查看项目\n限流：60 req/min",
+        "security": [
+          {
+            "DemoBearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": true,
+            "description": "当前工作区 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeUsage",
+            "in": "query",
+            "required": false,
+            "description": "是否附带套餐用量摘要",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "项目列表 successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "request": {
+                      "type": "object"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "data[]": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "用户可访问的项目列表"
+                        },
+                        "meta.total": {
+                          "type": "number",
+                          "description": "项目总数"
+                        },
+                        "meta.currentProjectId": {
+                          "type": "string",
+                          "description": "当前项目 ID"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 缺失、过期或签名无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "API Key 缺失、过期或签名无效。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前成员角色无权访问该资源。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "当前成员角色无权访问该资源。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超出当前套餐或接口限流。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "超出当前套餐或接口限流。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/dashboard": {
+      "get": {
+        "tags": [
+          "项目仪表盘"
+        ],
+        "summary": "项目仪表盘",
+        "description": "用于仪表盘指标卡、趋势图和当前筛选口径恢复。\n\n认证：Bearer Demo API Key\n权限：查看项目\n限流：120 req/min",
+        "security": [
+          {
+            "DemoBearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "description": "项目 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "marketplace",
+            "in": "query",
+            "required": false,
+            "description": "站点筛选",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "description": "30 / 90 / 180 天",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "项目仪表盘 successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "request": {
+                      "type": "object"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "project": {
+                          "type": "object",
+                          "description": "当前项目摘要"
+                        },
+                        "filters": {
+                          "type": "object",
+                          "description": "当前筛选条件"
+                        },
+                        "metrics": {
+                          "type": "object",
+                          "description": "核心指标"
+                        },
+                        "trend": {
+                          "type": "object",
+                          "description": "趋势序列"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 缺失、过期或签名无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "API Key 缺失、过期或签名无效。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前成员角色无权访问该资源。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "当前成员角色无权访问该资源。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "项目不存在或已删除。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "PROJECT_NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "项目不存在或已删除。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超出当前套餐或接口限流。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "超出当前套餐或接口限流。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/competitors": {
+      "get": {
+        "tags": [
+          "竞品列表"
+        ],
+        "summary": "竞品列表",
+        "description": "用于竞品表、竞品详情和重点关注列表。\n\n认证：Bearer Demo API Key\n权限：查看项目\n限流：120 req/min",
+        "security": [
+          {
+            "DemoBearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "description": "项目 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "关键词筛选",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "description": "品牌筛选",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "price",
+            "in": "query",
+            "required": false,
+            "description": "价格带筛选",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "竞品列表 successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "request": {
+                      "type": "object"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "filters": {
+                          "type": "object",
+                          "description": "当前筛选条件"
+                        },
+                        "data[]": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "竞品 ASIN 指标数组"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 缺失、过期或签名无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "API Key 缺失、过期或签名无效。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前成员角色无权访问该资源。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "当前成员角色无权访问该资源。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "筛选条件无法解析。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "INVALID_FILTER"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "筛选条件无法解析。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超出当前套餐或接口限流。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "超出当前套餐或接口限流。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/reports/selection-preview": {
+      "post": {
+        "tags": [
+          "选品报告预览"
+        ],
+        "summary": "选品报告预览",
+        "description": "用于自动报告生成前的规则化分析，可替换为真实 AI 工作流。\n\n认证：Bearer Demo API Key\n权限：生成分析报告\n限流：10 req/min",
+        "security": [
+          {
+            "DemoBearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "description": "项目 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "filters": {
+                    "type": "string",
+                    "description": "required · 报告绑定的筛选快照"
+                  },
+                  "template": {
+                    "type": "string",
+                    "description": "optional · 选品报告模板版本"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "选品报告预览 successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "request": {
+                      "type": "object"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "decision": {
+                          "type": "string",
+                          "description": "进入 / 谨慎 / 暂缓结论"
+                        },
+                        "score": {
+                          "type": "number",
+                          "description": "选品机会分"
+                        },
+                        "qualityScore": {
+                          "type": "number",
+                          "description": "报告覆盖度"
+                        },
+                        "risks[]": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "风险提示列表"
+                        },
+                        "qualityChecks[]": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "待补数据检查"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 缺失、过期或签名无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "API Key 缺失、过期或签名无效。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "AI/自动报告额度不足。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "USAGE_LIMIT_EXCEEDED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "AI/自动报告额度不足。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前成员角色无权访问该资源。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "当前成员角色无权访问该资源。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "核心字段不足，不能生成确定性结论。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "INSUFFICIENT_DATA"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "核心字段不足，不能生成确定性结论。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超出当前套餐或接口限流。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "超出当前套餐或接口限流。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/alerts": {
+      "get": {
+        "tags": [
+          "异常提醒"
+        ],
+        "summary": "异常提醒",
+        "description": "用于异常提醒中心查看市场、竞品、数据源和阈值规则触发结果。\n\n认证：Bearer Demo API Key\n权限：查看提醒\n限流：60 req/min",
+        "security": [
+          {
+            "DemoBearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "description": "项目 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "open / acknowledged / ignored",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "提醒类型",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "异常提醒 successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "request": {
+                      "type": "object"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "filters": {
+                          "type": "object",
+                          "description": "提醒筛选条件"
+                        },
+                        "thresholds": {
+                          "type": "object",
+                          "description": "触发阈值"
+                        },
+                        "data[]": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "提醒事件列表"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 缺失、过期或签名无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "API Key 缺失、过期或签名无效。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前成员角色无权访问该资源。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "当前成员角色无权访问该资源。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超出当前套餐或接口限流。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "超出当前套餐或接口限流。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/jobs": {
+      "get": {
+        "tags": [
+          "后台任务"
+        ],
+        "summary": "后台任务",
+        "description": "用于任务中心查看同步、导入、报告、导出和 Webhook 推送状态。\n\n认证：Bearer Demo API Key\n权限：查看后台任务\n限流：30 req/min",
+        "security": [
+          {
+            "DemoBearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "running / success / warning / failed",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "sync / import / export / ai-report",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "后台任务 successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "request": {
+                      "type": "object"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "filters": {
+                          "type": "object",
+                          "description": "任务筛选条件"
+                        },
+                        "data[]": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "任务列表"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 缺失、过期或签名无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "API Key 缺失、过期或签名无效。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前成员角色无权访问该资源。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "当前成员角色无权访问该资源。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超出当前套餐或接口限流。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "超出当前套餐或接口限流。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/subscription": {
+      "get": {
+        "tags": [
+          "套餐用量"
+        ],
+        "summary": "套餐用量",
+        "description": "用于套餐用量页展示当前套餐、额度、用量、导出能力和支付状态。\n\n认证：Bearer Demo API Key\n权限：查看套餐用量\n限流：30 req/min",
+        "security": [
+          {
+            "DemoBearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": true,
+            "description": "工作区 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "billingPeriod",
+            "in": "query",
+            "required": false,
+            "description": "计费周期",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "套餐用量 successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "request": {
+                      "type": "object"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "plan": {
+                          "type": "object",
+                          "description": "当前套餐"
+                        },
+                        "usage[]": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "各项额度用量"
+                        },
+                        "capabilities": {
+                          "type": "object",
+                          "description": "导出和开放能力开关"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 缺失、过期或签名无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "API Key 缺失、过期或签名无效。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "支付状态异常，部分高成本能力暂停。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "BILLING_PAST_DUE"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "支付状态异常，部分高成本能力暂停。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前成员角色无权访问该资源。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "当前成员角色无权访问该资源。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超出当前套餐或接口限流。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "超出当前套餐或接口限流。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/members": {
+      "get": {
+        "tags": [
+          "成员管理"
+        ],
+        "summary": "成员管理",
+        "description": "用于成员管理页展示成员列表、角色、邀请状态、席位占用和当前角色是否可管理。\n\n认证：Bearer Demo API Key\n权限：管理团队成员\n限流：30 req/min",
+        "security": [
+          {
+            "DemoBearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "query",
+            "required": true,
+            "description": "工作区 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeInvited",
+            "in": "query",
+            "required": false,
+            "description": "是否包含待接受邀请成员",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成员管理 successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "request": {
+                      "type": "object"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "plan": {
+                          "type": "object",
+                          "description": "席位上限和占用"
+                        },
+                        "currentRole": {
+                          "type": "object",
+                          "description": "当前成员权限"
+                        },
+                        "data[]": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "成员列表"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 缺失、过期或签名无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "API Key 缺失、过期或签名无效。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前成员角色无权访问该资源。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "当前成员角色无权访问该资源。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "成员席位已满，不能继续邀请。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "SEAT_LIMIT_REACHED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "成员席位已满，不能继续邀请。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "不能移除或降级最后一位管理员。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "LAST_ADMIN_REQUIRED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "不能移除或降级最后一位管理员。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超出当前套餐或接口限流。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "超出当前套餐或接口限流。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/webhooks/test": {
+      "post": {
+        "tags": [
+          "Webhook 测试"
+        ],
+        "summary": "Webhook 测试",
+        "description": "用于开放能力设置页测试报告推送 payload，当前仅做本地模拟。\n\n认证：Bearer Demo API Key\n权限：管理 API/Webhook\n限流：10 req/min",
+        "security": [
+          {
+            "DemoBearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "description": "项目 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "description": "required · Webhook 地址"
+                  },
+                  "events[]": {
+                    "type": "string",
+                    "description": "required · 订阅事件"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook 测试 successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "request": {
+                      "type": "object"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "endpoint": {
+                          "type": "object",
+                          "description": "当前 Webhook 配置"
+                        },
+                        "enabledEvents": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "启用事件"
+                        },
+                        "payload": {
+                          "type": "object",
+                          "description": "测试推送内容"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 缺失、过期或签名无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "API Key 缺失、过期或签名无效。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前成员角色无权访问该资源。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "当前成员角色无权访问该资源。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Webhook 地址格式不正确。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "INVALID_WEBHOOK_URL"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Webhook 地址格式不正确。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "超出当前套餐或接口限流。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "超出当前套餐或接口限流。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "目标地址无法连接。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "WEBHOOK_UNREACHABLE"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "目标地址无法连接。"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "DemoBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Demo API Key"
+      }
+    },
+    "schemas": {
+      "AdminJob": {
+        "type": "object",
+        "description": "AdminJob schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "AlertAction": {
+        "type": "object",
+        "description": "AlertAction schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "AlertEvent": {
+        "type": "object",
+        "description": "AlertEvent schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "AlertRule": {
+        "type": "object",
+        "description": "AlertRule schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "Competitor": {
+        "type": "object",
+        "description": "Competitor schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "DashboardMetric": {
+        "type": "object",
+        "description": "DashboardMetric schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "DataSourceSummary": {
+        "type": "object",
+        "description": "DataSourceSummary schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "FilterSnapshot": {
+        "type": "object",
+        "description": "FilterSnapshot schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "Membership": {
+        "type": "object",
+        "description": "Membership schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "Project": {
+        "type": "object",
+        "description": "Project schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "ReportEventPayload": {
+        "type": "object",
+        "description": "ReportEventPayload schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "ReportQualityCheck": {
+        "type": "object",
+        "description": "ReportQualityCheck schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "RiskItem": {
+        "type": "object",
+        "description": "RiskItem schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "SelectionReport": {
+        "type": "object",
+        "description": "SelectionReport schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "Subscription": {
+        "type": "object",
+        "description": "Subscription schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "UsageRecord": {
+        "type": "object",
+        "description": "UsageRecord schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "WebhookEndpoint": {
+        "type": "object",
+        "description": "WebhookEndpoint schema placeholder generated from Amazon Lens Demo contract."
+      },
+      "Workspace": {
+        "type": "object",
+        "description": "Workspace schema placeholder generated from Amazon Lens Demo contract."
+      }
+    }
+  }
+}

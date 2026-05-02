@@ -1,0 +1,20 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/demo/amazon-visual-analytics/",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/demo/amazon-visual-analytics/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ]
+}

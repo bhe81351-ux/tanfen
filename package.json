@@ -1,0 +1,22 @@
+{
+  "name": "xuqiufenxi",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run test:demo && npm run test:api && npm run test:postman",
+    "test:demo": "node scripts/test-amazon-demo.mjs",
+    "test:api": "node scripts/test-api-service.mjs",
+    "test:postman": "node scripts/test-postman-collection.mjs",
+    "serve:api": "node scripts/mock-api-server.mjs",
+    "check:deploy": "node scripts/check-vercel-static.mjs",
+    "generate:openapi": "node scripts/generate-openapi.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}

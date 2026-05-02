@@ -1,0 +1,4 @@
+supplier_name,product_spec,exw_cost_usd,packaging_cost_usd,inspection_cost_usd,head_shipping_usd_per_unit,duty_other_usd_per_unit,landed_cost_usd,product_weight_lb,packaged_weight_lb,amazon_referral_fee_usd,fba_fee_usd,ppc_budget_pct,ppc_budget_usd,return_reserve_usd,target_price_usd,gross_profit_usd,net_profit_usd,net_margin_pct,moq,lead_time_days,notes
+Supplier_A,304 stainless cat fountain 3L,,,,,,,,,,,,,,,,,,,,
+Supplier_B,304 stainless cat fountain 3L,,,,,,,,,,,,,,,,,,,,
+Supplier_C,304 stainless cat fountain 3L,,,,,,,,,,,,,,,,,,,,

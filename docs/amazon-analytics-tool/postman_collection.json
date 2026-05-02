@@ -1,0 +1,769 @@
+{
+  "info": {
+    "name": "Amazon Lens Demo API",
+    "description": "由 Amazon Lens Demo 共享契约生成的 Postman Collection，可用于本地 Mock API、后端联调和第三方接入评审。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:4177",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "cat-fountain-304",
+      "type": "string"
+    },
+    {
+      "key": "workspaceId",
+      "value": "demo-workspace",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "ak_demo_replace_me",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET 项目列表",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "用于项目切换、项目管理列表和侧边栏项目数量展示。\n\n认证：Bearer Demo API Key\n权限：查看项目\n限流：60 req/min",
+        "url": {
+          "raw": "{{baseUrl}}/api/projects?workspaceId={{workspaceId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "projects"
+          ],
+          "query": [
+            {
+              "key": "workspaceId",
+              "value": "{{workspaceId}}",
+              "description": "当前工作区 ID",
+              "disabled": false
+            },
+            {
+              "key": "includeUsage",
+              "value": "true",
+              "description": "是否附带套餐用量摘要",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"项目列表 returns HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"项目列表 returns Demo envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(true);",
+              "  pm.expect(payload.response).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"项目列表 response includes data\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"data\");",
+              "});",
+              "",
+              "pm.test(\"项目列表 response includes meta\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"meta\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET 项目仪表盘",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "用于仪表盘指标卡、趋势图和当前筛选口径恢复。\n\n认证：Bearer Demo API Key\n权限：查看项目\n限流：120 req/min",
+        "url": {
+          "raw": "{{baseUrl}}/api/projects/{{projectId}}/dashboard",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "projects",
+            "{{projectId}}",
+            "dashboard"
+          ],
+          "query": [
+            {
+              "key": "marketplace",
+              "value": "US",
+              "description": "站点筛选",
+              "disabled": true
+            },
+            {
+              "key": "period",
+              "value": "90",
+              "description": "30 / 90 / 180 天",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"项目仪表盘 returns HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"项目仪表盘 returns Demo envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(true);",
+              "  pm.expect(payload.response).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"项目仪表盘 response includes project\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"project\");",
+              "});",
+              "",
+              "pm.test(\"项目仪表盘 response includes filters\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"filters\");",
+              "});",
+              "",
+              "pm.test(\"项目仪表盘 response includes metrics\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"metrics\");",
+              "});",
+              "",
+              "pm.test(\"项目仪表盘 response includes trend\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"trend\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET 竞品列表",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "用于竞品表、竞品详情和重点关注列表。\n\n认证：Bearer Demo API Key\n权限：查看项目\n限流：120 req/min",
+        "url": {
+          "raw": "{{baseUrl}}/api/projects/{{projectId}}/competitors",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "projects",
+            "{{projectId}}",
+            "competitors"
+          ],
+          "query": [
+            {
+              "key": "keyword",
+              "value": "all",
+              "description": "关键词筛选",
+              "disabled": true
+            },
+            {
+              "key": "brand",
+              "value": "all",
+              "description": "品牌筛选",
+              "disabled": true
+            },
+            {
+              "key": "price",
+              "value": "all",
+              "description": "价格带筛选",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"竞品列表 returns HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"竞品列表 returns Demo envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(true);",
+              "  pm.expect(payload.response).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"竞品列表 response includes filters\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"filters\");",
+              "});",
+              "",
+              "pm.test(\"竞品列表 response includes data\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"data\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST 选品报告预览",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "用于自动报告生成前的规则化分析，可替换为真实 AI 工作流。\n\n认证：Bearer Demo API Key\n权限：生成分析报告\n限流：10 req/min",
+        "url": {
+          "raw": "{{baseUrl}}/api/projects/{{projectId}}/reports/selection-preview",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "projects",
+            "{{projectId}}",
+            "reports",
+            "selection-preview"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"filters\": {\n    \"marketplace\": \"US\",\n    \"period\": \"90\",\n    \"keyword\": \"all\",\n    \"brand\": \"all\",\n    \"price\": \"all\"\n  },\n  \"template\": \"selection-report-v1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"选品报告预览 returns HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"选品报告预览 returns Demo envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(true);",
+              "  pm.expect(payload.response).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"选品报告预览 response includes decision\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"decision\");",
+              "});",
+              "",
+              "pm.test(\"选品报告预览 response includes score\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"score\");",
+              "});",
+              "",
+              "pm.test(\"选品报告预览 response includes qualityScore\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"qualityScore\");",
+              "});",
+              "",
+              "pm.test(\"选品报告预览 response includes risks\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"risks\");",
+              "});",
+              "",
+              "pm.test(\"选品报告预览 response includes qualityChecks\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"qualityChecks\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET 异常提醒",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "用于异常提醒中心查看市场、竞品、数据源和阈值规则触发结果。\n\n认证：Bearer Demo API Key\n权限：查看提醒\n限流：60 req/min",
+        "url": {
+          "raw": "{{baseUrl}}/api/projects/{{projectId}}/alerts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "projects",
+            "{{projectId}}",
+            "alerts"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "open",
+              "description": "open / acknowledged / ignored",
+              "disabled": true
+            },
+            {
+              "key": "type",
+              "value": "all",
+              "description": "提醒类型",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"异常提醒 returns HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"异常提醒 returns Demo envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(true);",
+              "  pm.expect(payload.response).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"异常提醒 response includes filters\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"filters\");",
+              "});",
+              "",
+              "pm.test(\"异常提醒 response includes thresholds\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"thresholds\");",
+              "});",
+              "",
+              "pm.test(\"异常提醒 response includes data\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"data\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET 后台任务",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "用于任务中心查看同步、导入、报告、导出和 Webhook 推送状态。\n\n认证：Bearer Demo API Key\n权限：查看后台任务\n限流：30 req/min",
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/jobs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "jobs"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "open",
+              "description": "running / success / warning / failed",
+              "disabled": true
+            },
+            {
+              "key": "type",
+              "value": "all",
+              "description": "sync / import / export / ai-report",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"后台任务 returns HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"后台任务 returns Demo envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(true);",
+              "  pm.expect(payload.response).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"后台任务 response includes filters\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"filters\");",
+              "});",
+              "",
+              "pm.test(\"后台任务 response includes data\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"data\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET 套餐用量",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "用于套餐用量页展示当前套餐、额度、用量、导出能力和支付状态。\n\n认证：Bearer Demo API Key\n权限：查看套餐用量\n限流：30 req/min",
+        "url": {
+          "raw": "{{baseUrl}}/api/workspace/subscription?workspaceId={{workspaceId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "workspace",
+            "subscription"
+          ],
+          "query": [
+            {
+              "key": "workspaceId",
+              "value": "{{workspaceId}}",
+              "description": "工作区 ID",
+              "disabled": false
+            },
+            {
+              "key": "billingPeriod",
+              "value": "current",
+              "description": "计费周期",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"套餐用量 returns HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"套餐用量 returns Demo envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(true);",
+              "  pm.expect(payload.response).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"套餐用量 response includes plan\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"plan\");",
+              "});",
+              "",
+              "pm.test(\"套餐用量 response includes usage\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"usage\");",
+              "});",
+              "",
+              "pm.test(\"套餐用量 response includes capabilities\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"capabilities\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET 成员管理",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "用于成员管理页展示成员列表、角色、邀请状态、席位占用和当前角色是否可管理。\n\n认证：Bearer Demo API Key\n权限：管理团队成员\n限流：30 req/min",
+        "url": {
+          "raw": "{{baseUrl}}/api/workspace/members?workspaceId={{workspaceId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "workspace",
+            "members"
+          ],
+          "query": [
+            {
+              "key": "workspaceId",
+              "value": "{{workspaceId}}",
+              "description": "工作区 ID",
+              "disabled": false
+            },
+            {
+              "key": "includeInvited",
+              "value": "true",
+              "description": "是否包含待接受邀请成员",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"成员管理 returns HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"成员管理 returns Demo envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(true);",
+              "  pm.expect(payload.response).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"成员管理 response includes plan\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"plan\");",
+              "});",
+              "",
+              "pm.test(\"成员管理 response includes currentRole\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"currentRole\");",
+              "});",
+              "",
+              "pm.test(\"成员管理 response includes data\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"data\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST Webhook 测试",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "用于开放能力设置页测试报告推送 payload，当前仅做本地模拟。\n\n认证：Bearer Demo API Key\n权限：管理 API/Webhook\n限流：10 req/min",
+        "url": {
+          "raw": "{{baseUrl}}/api/projects/{{projectId}}/webhooks/test",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "projects",
+            "{{projectId}}",
+            "webhooks",
+            "test"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"endpoint\": \"https://example.com/amazon-lens/webhook\",\n  \"events\": [\n    \"report.generated\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Webhook 测试 returns HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"Webhook 测试 returns Demo envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(true);",
+              "  pm.expect(payload.response).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"Webhook 测试 response includes endpoint\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"endpoint\");",
+              "});",
+              "",
+              "pm.test(\"Webhook 测试 response includes enabledEvents\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"enabledEvents\");",
+              "});",
+              "",
+              "pm.test(\"Webhook 测试 response includes payload\", function () {",
+              "  pm.expect(payload.response).to.have.property(\"payload\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET 未知路径 404",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "验证未知 Mock API 路径会返回标准错误信封。",
+        "url": {
+          "raw": "{{baseUrl}}/api/not-found",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "not-found"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"未知路径 404 returns HTTP 404\", function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"未知路径 404 returns error envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(false);",
+              "  pm.expect(payload.error).to.be.an(\"object\");",
+              "  pm.expect(payload.error.code).to.eql(\"NOT_FOUND\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST 方法不允许 405",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "验证已知路径使用错误 HTTP 方法时会返回标准错误信封。",
+        "url": {
+          "raw": "{{baseUrl}}/api/projects",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "projects"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"方法不允许 405 returns HTTP 405\", function () {",
+              "  pm.response.to.have.status(405);",
+              "});",
+              "",
+              "const payload = pm.response.json();",
+              "pm.test(\"方法不允许 405 returns error envelope\", function () {",
+              "  pm.expect(payload.ok).to.eql(false);",
+              "  pm.expect(payload.error).to.be.an(\"object\");",
+              "  pm.expect(payload.error.code).to.eql(\"METHOD_NOT_ALLOWED\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}
